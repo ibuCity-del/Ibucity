@@ -1,0 +1,54 @@
+import { useMemo, useState } from 'react';
+import { Home, Users, Bell, MessageCircle, Bookmark, Search, Plus, Image as ImageIcon, Smile, ThumbsUp, MessageSquare, Share2, MoreHorizontal, Globe2, Compass, Settings, Send, Heart } from 'lucide-react';
+
+const starterPosts = [
+  { id: 1, name: 'Amara Okafor', handle: '@amara.o', time: '18 min ago', avatar: 'AO', tone: 'coral', text: 'A little reminder to celebrate the small wins. Progress is progress, no matter how tiny. 🌱', likes: 28, comments: 6, liked: false },
+  { id: 2, name: 'Daniel Mensah', handle: '@danielm', time: '1 hr ago', avatar: 'DM', tone: 'blue', text: 'Found a quiet spot to work on some ideas today. Sometimes a change of scenery is all you need. ☕', likes: 46, comments: 12, liked: false, photo: 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=1000&q=85' },
+  { id: 3, name: 'Zara Bello', handle: '@zarabello', time: '3 hrs ago', avatar: 'ZB', tone: 'violet', text: 'What is one skill you started learning this year that you are really enjoying? I need new recommendations! 👀', likes: 19, comments: 21, liked: false }
+];
+const people = [{name:'Kelechi James',mutual:'8 mutual friends',initials:'KJ'},{name:'Nana Owusu',mutual:'5 mutual friends',initials:'NO'},{name:'Tomi Adeyemi',mutual:'3 mutual friends',initials:'TA'}];
+const stories = [{name:'Your story',initials:'+',tone:'add'},{name:'Amara',initials:'AO',tone:'one'},{name:'Daniel',initials:'DM',tone:'two'},{name:'Zara',initials:'ZB',tone:'three'},{name:'Kofi',initials:'KA',tone:'four'}];
+function Avatar({initials,tone='blue',size=''}) { return <div className={`avatar ${tone} ${size}`}>{initials}</div>; }
+
+export default function App() {
+  const [posts,setPosts] = useState(starterPosts);
+  const [draft,setDraft] = useState('');
+  const [active,setActive] = useState('Home');
+  const [query,setQuery] = useState('');
+  const [commenting,setCommenting] = useState(null);
+  const [commentText,setCommentText] = useState('');
+  const [notice,setNotice] = useState('');
+  const filtered = useMemo(()=>posts.filter(p=>(p.text+' '+p.name).toLowerCase().includes(query.toLowerCase())),[posts,query]);
+  function notify(message) { setNotice(message); window.setTimeout(()=>setNotice(''),2600); }
+  function publish() { if(!draft.trim()) return; setPosts([{id:Date.now(),name:'You',handle:'@you',time:'Just now',avatar:'YO',tone:'blue',text:draft.trim(),likes:0,comments:0,liked:false},...posts]); setDraft(''); notify('Your post is now on the feed.'); }
+  function like(id) { setPosts(old=>old.map(p=>p.id===id?{...p,liked:!p.liked,likes:p.likes+(p.liked?-1:1)}:p)); }
+  function addComment(id) { if(!commentText.trim()) return; setPosts(old=>old.map(p=>p.id===id?{...p,comments:p.comments+1}:p)); setCommentText(''); setCommenting(null); notify('Comment added.'); }
+  const nav=[{label:'Home',icon:Home},{label:'Friends',icon:Users},{label:'Messages',icon:MessageCircle},{label:'Notifications',icon:Bell},{label:'Saved',icon:Bookmark}];
+  return <div className="app-shell">
+    <header className="topbar">
+      <a className="brand" href="#"><span className="brand-mark">c</span>connectly</a>
+      <label className="searchbox"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search Connectly"/></label>
+      <div className="top-actions"><button className="icon-button mobile-menu" onClick={()=>notify('Navigation is below on smaller screens')} aria-label="Menu">☰</button><button className="icon-button" onClick={()=>{setActive('Notifications');notify('You are all caught up!')}} aria-label="Notifications"><Bell/><i/></button><Avatar initials="YO" size="small"/><span className="profile-name">You</span></div>
+    </header>
+    <div className="layout">
+      <aside className="left-sidebar">
+        <div className="profile-card"><Avatar initials="YO" size="large"/><div><strong>Your profile</strong><span>@you</span></div><button className="tiny-more" onClick={()=>setActive('Profile')}><MoreHorizontal size={18}/></button></div>
+        <nav className="side-nav">{nav.map(({label,icon:Icon})=><button key={label} className={active===label?'selected':''} onClick={()=>setActive(label)}><Icon size={20}/><span>{label}</span>{label==='Notifications'&&<b className="nav-count">3</b>}</button>)}</nav>
+        <div className="sidebar-divider"/><p className="side-caption">YOUR SHORTCUTS</p>
+        <button className="side-link" onClick={()=>setActive('Explore')}><Compass size={19}/> Explore communities</button>
+        <button className="side-link" onClick={()=>setActive('Settings')}><Settings size={19}/> Settings</button>
+        <div className="sidebar-bottom">Made for meaningful connections.<br/><b>© 2026 Connectly</b></div>
+      </aside>
+      <main className="feed-column">
+        <div className="welcome-row"><div><p className="eyebrow">YOUR COMMUNITY, YOUR SPACE</p><h1>{active==='Home'?'Your feed':active}</h1><p className="muted">See what your people are sharing today.</p></div><button className="primary-button" onClick={()=>document.getElementById('composer')?.focus()}><Plus size={18}/> Create post</button></div>
+        {active==='Home'?<>
+          <section className="stories card"><div className="section-heading"><h2>Stories</h2><button onClick={()=>notify('All stories are up to date')}>See all</button></div><div className="story-list">{stories.map((s,i)=><button className="story" key={s.name} onClick={()=>notify(i===0?'Story creation will be added soon':'Story viewer is coming soon')}><div className={`story-ring ${s.tone}`}>{s.initials}</div><span>{s.name}</span></button>)}</div></section>
+          <section className="composer card"><div className="compose-top"><Avatar initials="YO"/><textarea id="composer" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="What's on your mind? Share something with your community..." rows="2"/></div><div className="compose-bottom"><div className="compose-tools"><button onClick={()=>notify('Photo uploads will be enabled when storage is connected.')}><ImageIcon size={18}/> Photo</button><button onClick={()=>notify('More post options coming soon.')}><Smile size={18}/> Feeling</button></div><button className="primary-button post-button" disabled={!draft.trim()} onClick={publish}>Post <Send size={15}/></button></div></section>
+          <div className="feed-label"><h2>Latest updates</h2><button onClick={()=>notify('Showing newest posts first')}><Globe2 size={15}/> Public feed</button></div>
+          {filtered.length?filtered.map(post=><article className="post card" key={post.id}><div className="post-head"><Avatar initials={post.avatar} tone={post.tone}/><div className="post-author"><strong>{post.name}</strong><span>{post.handle} · {post.time} · <Globe2 size={12}/></span></div><button className="icon-button muted-icon" onClick={()=>notify('Post options coming soon')}><MoreHorizontal/></button></div><p className="post-text">{post.text}</p>{post.photo&&<img className="post-photo" src={post.photo} alt="Cafe workspace"/>}<div className="post-stats"><span><span className="like-dot"><Heart size={11} fill="currentColor"/></span> {post.likes} likes</span><span>{post.comments} comments</span></div><div className="post-actions"><button className={post.liked?'is-liked':''} onClick={()=>like(post.id)}><ThumbsUp size={18}/><span>{post.liked?'Liked':'Like'}</span></button><button onClick={()=>setCommenting(commenting===post.id?null:post.id)}><MessageSquare size={18}/><span>Comment</span></button><button onClick={()=>notify('Sharing will be available soon.')}><Share2 size={18}/><span>Share</span></button></div>{commenting===post.id&&<div className="comment-box"><Avatar initials="YO" size="small"/><input value={commentText} onChange={e=>setCommentText(e.target.value)} placeholder="Write a thoughtful comment..." onKeyDown={e=>e.key==='Enter'&&addComment(post.id)}/><button onClick={()=>addComment(post.id)} disabled={!commentText.trim()}><Send size={16}/></button></div>}</article>):<div className="empty-state card"><Search size={28}/><strong>No posts found</strong><span>Try a different search.</span></div>}
+        </>:<section className="placeholder card"><div className="placeholder-icon"><Users size={28}/></div><h2>{active} is on the way</h2><p>We're building this part of Connectly. Your community experience will keep growing.</p><button className="primary-button" onClick={()=>setActive('Home')}>Back to feed</button></section>}
+      </main>
+      <aside className="right-sidebar"><section className="right-card"><div className="section-heading"><h2>People you may know</h2><button onClick={()=>setActive('Friends')}>See all</button></div>{people.map(p=><div className="person" key={p.name}><Avatar initials={p.initials} tone="violet"/><div className="person-info"><strong>{p.name}</strong><span>{p.mutual}</span></div><button className="add-person" onClick={()=>notify('Friend request sent to '+p.name)} aria-label={'Add '+p.name}><Plus size={18}/></button></div>)}</section><section className="right-card trend-card"><div className="section-heading"><h2>Community pulse</h2><span className="live-dot">LIVE</span></div><div className="trend"><span>01 · COMMUNITY</span><strong>#GoodVibesOnly</strong><small>Conversations are growing</small></div><div className="trend"><span>02 · DISCUSSION</span><strong>What inspires you?</strong><small>Join the conversation</small></div></section><div className="right-footer">Privacy · Terms · Community Guidelines · Help</div></aside>
+    </div>{notice&&<div className="toast"><span>✓</span>{notice}</div>}
+  </div>;
+}
