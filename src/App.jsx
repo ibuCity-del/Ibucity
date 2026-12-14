@@ -92,7 +92,7 @@ export default function App() {
     <header className="topbar">
       <a className="brand" href="#"><span className="brand-mark">c</span>connectly</a>
       <label className="searchbox"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search Connectly"/></label>
-      <div className="top-actions"><button className="icon-button mobile-menu" onClick={()=>notify('Navigation is below on smaller screens')} aria-label="Menu">☰</button><button className="icon-button" onClick={()=>{setActive('Notifications');notify('You are all caught up!')}} aria-label="Notifications"><Bell/><i/></button><button className="profile-open-button" onClick={openOwnProfile} aria-label="Open your profile"><Avatar initials="YO" size="small" src={avatarUrl}/><span className="profile-name">You</span></button></div>
+      <div className="top-actions"><button className="icon-button mobile-menu" onClick={()=>notify('Navigation is below on smaller screens')} aria-label="Menu">☰</button><button className="icon-button" onClick={()=>{setActive('Notifications');notify('You are all caught up!')}} aria-label="Notifications"><Bell/><i/></button><button className="profile-open-button" onClick={openOwnProfile} aria-label="Open your profile"><Avatar initials="YO" size="small" src={avatarUrl}/><span className="profile-name">Profile</span></button></div>
     </header>
     <div className="layout">
       <aside className="left-sidebar">
